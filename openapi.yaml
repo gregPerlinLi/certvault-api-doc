@@ -9,7 +9,7 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 2.12.3
+  version: 3.0.2
   summary: CertVault RESTful API Doc
   x-logo:
     url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
@@ -17,11 +17,13 @@ info:
 servers:
 - url: http://localhost:1888
   description: Generated server url
+security:
+- Bearer Auth: []
 tags:
-- name: Test Controller
-  description: Server Testing API
 - name: Authentication
   description: Authentication API
+- name: API Token
+  description: Personal API token management
 - name: OpenID Connect
   description: OpenID Connect Integration API
 - name: User
@@ -109,14 +111,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T09:45:34+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
     delete:
@@ -179,14 +181,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T09:45:34+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/admin/cert/ca/{uuid}:
@@ -269,14 +271,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T09:45:34+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
     delete:
@@ -339,14 +341,102 @@ paths:
                 data: null
                 timestamp: 2025-04-04T09:45:34+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/token:
+    get:
+      tags:
+      - API Token
+      summary: List API Tokens
+      description: List the API tokens of the current user
+      operationId: listTokens
+      parameters:
+      - name: page
+        in: query
+        description: Page number
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+        example: 1
+      - name: limit
+        in: query
+        description: Page size
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+        example: 10
+      responses:
+        "204":
+          description: No Data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullPageResult"
+              example:
+                code: 204
+                msg: No data
+                data:
+                  total: 0
+                  list: null
+                timestamp: 2025-04-04T15:46:18+08:00
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOPageDTOAPI Token DTO"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+    post:
+      tags:
+      - API Token
+      summary: Create API Token
+      description: Create an API token. The token value is only returned in this response.
+      operationId: createToken
+      requestBody:
+        description: Token request
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Create API Token DTO"
+        required: true
+      responses:
+        "200":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedApiTokenResult"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/cert/ssl:
@@ -429,14 +519,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ResultVOPageDTOCertificate Info DTO"
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
     post:
@@ -506,14 +596,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T09:45:34+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/cert/ssl/{uuid}/privkey:
@@ -593,14 +683,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T15:46:18+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/cert/privkey/analyze:
@@ -627,14 +717,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ResultVOPrivate Key Details DTO"
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/cert/convert/pem/to/pfx:
@@ -674,14 +764,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ResultVOString"
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/cert/convert/pem/to/der:
@@ -717,14 +807,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ResultVOCertificate And Private Key DTO"
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/cert/convert/der/to/pem:
@@ -760,14 +850,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ResultVOCertificate And Private Key DTO"
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/cert/analyze:
@@ -794,14 +884,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ResultVOCertificate Details DTO"
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/superadmin/users/delete:
@@ -877,14 +967,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T09:45:34+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/superadmin/users/create:
@@ -949,14 +1039,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/superadmin/user:
@@ -1014,22 +1104,44 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/auth/refresh:
+    post:
+      tags:
+      - Authentication
+      summary: Refresh
+      description: Exchange the refresh token cookie for a new access token. The refresh
+        token is rotated.
+      operationId: refresh
+      responses:
+        "200":
+          description: Refresh Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessTokenResult"
+        "401":
+          description: No valid refresh token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
   /api/v1/auth/login:
     post:
       tags:
       - Authentication
       summary: Login
-      description: User login
+      description: Login with username (or email) and password. Returns an access
+        token and sets the refresh token cookie.
       operationId: login
       requestBody:
         description: Login entity
@@ -1055,7 +1167,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ResultVOUser Profile DTO"
+                $ref: "#/components/schemas/AccessTokenResult"
   /api/v1/admin/cert/ca:
     get:
       tags:
@@ -1136,14 +1248,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
     post:
@@ -1211,14 +1323,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T09:45:34+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/admin/cert/ca/{uuid}/privkey:
@@ -1287,14 +1399,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ResultVOString"
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/admin/cert/ca/import:
@@ -1356,14 +1468,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/admin/cert/ca/binds/delete:
@@ -1439,14 +1551,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/admin/cert/ca/binds/create:
@@ -1522,14 +1634,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/admin/cert/ca/bind/delete:
@@ -1592,14 +1704,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/admin/cert/ca/bind/create:
@@ -1662,14 +1774,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/profile:
@@ -1709,14 +1821,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ResultVOUser Profile DTO"
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
     patch:
@@ -1780,14 +1892,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T09:45:34+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/cert/ssl/{uuid}/comment:
@@ -1860,14 +1972,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T09:45:34+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/superadmin/users/role:
@@ -1943,14 +2055,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T09:45:34+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/superadmin/user/{username}:
@@ -2025,14 +2137,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T09:45:34+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
     patch:
@@ -2102,14 +2214,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/superadmin/user/role:
@@ -2183,14 +2295,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T09:45:34+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/admin/cert/ca/{uuid}/comment:
@@ -2263,14 +2375,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T09:45:34+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/admin/cert/ca/{uuid}/available:
@@ -2318,14 +2430,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ResultVOBoolean"
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/session:
@@ -2410,14 +2522,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ResultVOPageDTOLogin Record DTO"
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/cert/ssl/{uuid}/cer:
@@ -2492,14 +2604,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T15:46:18+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/cert/ssl/count:
@@ -2517,14 +2629,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ResultVOLong"
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/cert/ca:
@@ -2607,14 +2719,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/ResultVOPageDTOCA Information DTO"
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/cert/ca/{uuid}/cer:
@@ -2689,14 +2801,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T15:46:18+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/cert/ca/count:
@@ -2714,43 +2826,16 @@ paths:
               schema:
                 $ref: "#/components/schemas/ResultVOLong"
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
-  /api/v1/test/bcrypt/{password}:
-    get:
-      tags:
-      - Test Controller
-      summary: BCrypt Test
-      description: Test BCrypt Encryption
-      operationId: testBCrypt
-      parameters:
-      - name: password
-        in: path
-        description: Password need to be encrypted
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          description: Request success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ResultVOString"
-        "400":
-          description: Request failed
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ResultVOString"
   /api/v1/superadmin/user/session:
     get:
       tags:
@@ -2840,14 +2925,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/superadmin/user/session/{username}:
@@ -2939,14 +3024,73 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/superadmin/token:
+    get:
+      tags:
+      - API Token
+      summary: List All API Tokens
+      description: "List the API tokens of all users, or of one user"
+      operationId: listAllTokens
+      parameters:
+      - name: username
+        in: query
+        description: Filter by owner
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "204":
+          description: No Data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullPageResult"
+              example:
+                code: 204
+                msg: No data
+                data:
+                  total: 0
+                  list: null
+                timestamp: 2025-04-04T15:46:18+08:00
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOPageDTOAPI Token DTO"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/superadmin/cert/ssl/count:
@@ -2975,14 +3119,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/superadmin/cert/ca/count:
@@ -3020,14 +3164,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/auth/oauth/provider:
@@ -3131,132 +3275,6 @@ paths:
                 msg: OIDC Disabled
                 data: null
                 timestamp: 2025-03-29T00:59:00+08:00
-  /api/v1/auth/oauth/callback:
-    get:
-      tags:
-      - OpenID Connect
-      summary: OIDC Callback
-      description: OpenID Connect IdP Login Success Callback Endpoint
-      operationId: oidcCallback
-      parameters:
-      - name: code
-        in: query
-        description: OpenID Connect IdP Response JWT Code
-        required: true
-        schema:
-          type: string
-        example: c1ds5v1...
-      - name: state
-        in: query
-        description: OpenID Connect IdP Response State
-        required: true
-        schema:
-          type: string
-        example: s1ds5v1...
-      responses:
-        "302":
-          description: Redirect to OIDC Login Page
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/UserProfileResult"
-              example:
-                code: 302
-                msg: Redirect to OIDC Login Page
-                data:
-                  username: testadmin
-                  displayName: 测试管理员
-                  email: admin@test.com
-                  role: 2
-                timestamp: 2025-03-29T00:59:00.06971
-        "444":
-          description: OIDC User is Null
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/NullResult"
-              example:
-                code: 444
-                msg: OIDC User is Null
-                data: null
-                timestamp: 2025-03-29T00:59:00.06971
-        "204":
-          description: OIDC Disabled
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/NullResult"
-              example:
-                code: 204
-                msg: OIDC Disabled
-                data: null
-                timestamp: 2025-03-29T00:59:00+08:00
-  /api/v1/auth/oauth/callback/{provider}:
-    get:
-      tags:
-      - OpenID Connect
-      summary: OIDC Callback
-      description: OpenID Connect IdP Login Success Callback Endpoint
-      operationId: oidcCallback_1
-      parameters:
-      - name: provider
-        in: path
-        description: OIDC provider
-        required: true
-        schema:
-          type: string
-      - name: code
-        in: query
-        description: OpenID Connect IdP Response JWT Code
-        required: true
-        schema:
-          type: string
-        example: c1ds5v1...
-      - name: state
-        in: query
-        description: OpenID Connect IdP Response State
-        required: true
-        schema:
-          type: string
-        example: s1ds5v1...
-      responses:
-        "302":
-          description: Redirect to OIDC Login Page
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/UserProfileResult"
-              example:
-                code: 302
-                msg: Redirect to OIDC Login Page
-                data:
-                  username: testadmin
-                  displayName: 测试管理员
-                  email: admin@test.com
-                  role: 2
-                timestamp: 2025-03-29T00:59:00.06971
-        "444":
-          description: OIDC User is Null
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/NullResult"
-              example:
-                code: 444
-                msg: OIDC User is Null
-                data: null
-                timestamp: 2025-03-29T00:59:00.06971
-        "204":
-          description: OIDC Disabled
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/NullResult"
-              example:
-                code: 204
-                msg: OIDC Disabled
-                data: null
-                timestamp: 2025-03-29T00:59:00+08:00
   /api/v1/admin/users:
     get:
       tags:
@@ -3337,14 +3355,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/admin/users/count:
@@ -3383,14 +3401,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/admin/cert/ca/{uuid}/count:
@@ -3436,14 +3454,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/admin/cert/ca/{uuid}/cer:
@@ -3507,14 +3525,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
       deprecated: true
@@ -3605,14 +3623,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/admin/cert/ca/{uuid}/bind/not:
@@ -3702,14 +3720,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/admin/cert/ca/count:
@@ -3747,14 +3765,62 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/token/{uuid}:
+    delete:
+      tags:
+      - API Token
+      summary: Revoke API Token
+      description: Revoke an API token of the current user
+      operationId: revokeToken
+      parameters:
+      - name: uuid
+        in: path
+        description: Token UUID
+        required: true
+        schema:
+          type: string
+      responses:
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 200
+                msg: Success
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/session/{uuid}/logout:
@@ -3818,14 +3884,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T09:45:34+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/logout:
@@ -3870,14 +3936,14 @@ paths:
                 data: null
                 timestamp: 2025-04-04T09:45:34+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/superadmin/user/{username}/logout:
@@ -3940,14 +4006,62 @@ paths:
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
-          description: No valid session found.
+          description: Authentication required.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
               example:
                 code: 401
-                msg: No valid session found.
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/superadmin/token/{uuid}:
+    delete:
+      tags:
+      - API Token
+      summary: Revoke Any API Token
+      description: Revoke an API token of any user
+      operationId: revokeAnyToken
+      parameters:
+      - name: uuid
+        in: path
+        description: Token UUID
+        required: true
+        schema:
+          type: string
+      responses:
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 200
+                msg: Success
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/auth/logout:
@@ -3955,20 +4069,10 @@ paths:
       tags:
       - Authentication
       summary: Logout
-      description: User logout
+      description: End the current session. Accepts either the access token or the
+        refresh token cookie.
       operationId: logout
       responses:
-        "444":
-          description: Logout Failed
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/NullResult"
-              example:
-                code: 444
-                msg: "Logout failed, please login first!"
-                data: null
-                timestamp: 2025-04-04T09:45:34+08:00
         "200":
           description: Logout Success
           content:
@@ -3980,17 +4084,6 @@ paths:
                 msg: Logout Success
                 data: null
                 timestamp: 2025-04-04T09:45:34+08:00
-        "401":
-          description: No valid session found.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/NullResult"
-              example:
-                code: 401
-                msg: No valid session found.
-                data: null
-                timestamp: 2025-04-04T16:16:02+08:00
 components:
   schemas:
     CertResponseResult:
@@ -4000,25 +4093,27 @@ components:
           type: string
           description: Message code
           examples:
-          - "200"
-          - "204"
-          - "302"
-          - "400"
-          - "401"
-          - "403"
-          - "404"
-          - "405"
-          - "417"
-          - "422"
-          - "444"
-          - "500"
-          - "501"
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
         msg:
           type: string
           description: Return message
           example: Success
         data:
-          type: string
+          type:
+          - string
+          - "null"
           description: Data
         timestamp:
           type: string
@@ -4036,25 +4131,27 @@ components:
           type: string
           description: Message code
           examples:
-          - "200"
-          - "204"
-          - "302"
-          - "400"
-          - "401"
-          - "403"
-          - "404"
-          - "405"
-          - "417"
-          - "422"
-          - "444"
-          - "500"
-          - "501"
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
         msg:
           type: string
           description: Return message
           example: Success
         data:
-          type: string
+          type:
+          - string
+          - "null"
           description: Data
         timestamp:
           type: string
@@ -4064,6 +4161,68 @@ components:
       - code
       - msg
       - timestamp
+    CreatedApiTokenResult:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    Create API Token DTO:
+      type: object
+      description: Request to create an API token
+      properties:
+        name:
+          type: string
+          description: Token name
+          example: CI pipeline
+        scopes:
+          type: array
+          description: "Scopes: read, write, admin"
+          example:
+          - read
+          items:
+            type: string
+          uniqueItems: true
+        expiresInDays:
+          type:
+          - string
+          - "null"
+          description: "Lifetime in days, null or 0 for never"
+          example: 90
+      required:
+      - name
+      - scopes
     Request Certificate DTO:
       type: object
       description: Data transfer object for requesting SSL certificates or Certificate
@@ -4142,25 +4301,27 @@ components:
           type: string
           description: Message code
           examples:
-          - "200"
-          - "204"
-          - "302"
-          - "400"
-          - "401"
-          - "403"
-          - "404"
-          - "405"
-          - "417"
-          - "422"
-          - "444"
-          - "500"
-          - "501"
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
         msg:
           type: string
           description: Return message
           example: Success
         data:
-          type: string
+          type:
+          - string
+          - "null"
           description: Data
         timestamp:
           type: string
@@ -4177,25 +4338,27 @@ components:
           type: string
           description: Message code
           examples:
-          - "200"
-          - "204"
-          - "302"
-          - "400"
-          - "401"
-          - "403"
-          - "404"
-          - "405"
-          - "417"
-          - "422"
-          - "444"
-          - "500"
-          - "501"
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
         msg:
           type: string
           description: Return message
           example: Success
         data:
-          type: string
+          type:
+          - string
+          - "null"
           description: Data
         timestamp:
           type: string
@@ -4226,25 +4389,27 @@ components:
           type: string
           description: Message code
           examples:
-          - "200"
-          - "204"
-          - "302"
-          - "400"
-          - "401"
-          - "403"
-          - "404"
-          - "405"
-          - "417"
-          - "422"
-          - "444"
-          - "500"
-          - "501"
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
         msg:
           type: string
           description: Return message
           example: Success
         data:
-          type: string
+          type:
+          - string
+          - "null"
           description: Data
         timestamp:
           type: string
@@ -4261,25 +4426,27 @@ components:
           type: string
           description: Message code
           examples:
-          - "200"
-          - "204"
-          - "302"
-          - "400"
-          - "401"
-          - "403"
-          - "404"
-          - "405"
-          - "417"
-          - "422"
-          - "444"
-          - "500"
-          - "501"
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
         msg:
           type: string
           description: Return message
           example: Success
         data:
-          type: string
+          type:
+          - string
+          - "null"
           description: Data
         timestamp:
           type: string
@@ -4308,7 +4475,7 @@ components:
         password:
           type: string
           description: Password of the user
-          example: 1234567890
+          example: "1234567890"
         role:
           type: string
           description: "Role of the user (1: User, 2: Admin, 3: Superadmin)"
@@ -4326,25 +4493,64 @@ components:
           type: string
           description: Message code
           examples:
-          - "200"
-          - "204"
-          - "302"
-          - "400"
-          - "401"
-          - "403"
-          - "404"
-          - "405"
-          - "417"
-          - "422"
-          - "444"
-          - "500"
-          - "501"
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
         msg:
           type: string
           description: Return message
           example: Success
         data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
           type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    AccessTokenResult:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
           description: Data
         timestamp:
           type: string
@@ -4365,7 +4571,7 @@ components:
         password:
           type: string
           description: Password of the user
-          example: 123456
+          example: "123456"
       required:
       - password
       - username
@@ -4376,25 +4582,27 @@ components:
           type: string
           description: Message code
           examples:
-          - "200"
-          - "204"
-          - "302"
-          - "400"
-          - "401"
-          - "403"
-          - "404"
-          - "405"
-          - "417"
-          - "422"
-          - "444"
-          - "500"
-          - "501"
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
         msg:
           type: string
           description: Return message
           example: Success
         data:
-          type: string
+          type:
+          - string
+          - "null"
           description: Data
         timestamp:
           type: string
@@ -4486,25 +4694,27 @@ components:
           type: string
           description: Message code
           examples:
-          - "200"
-          - "204"
-          - "302"
-          - "400"
-          - "401"
-          - "403"
-          - "404"
-          - "405"
-          - "417"
-          - "422"
-          - "444"
-          - "500"
-          - "501"
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
         msg:
           type: string
           description: Return message
           example: Success
         data:
-          type: string
+          type:
+          - string
+          - "null"
           description: Data
         timestamp:
           type: string
@@ -4521,25 +4731,64 @@ components:
           type: string
           description: Message code
           examples:
-          - "200"
-          - "204"
-          - "302"
-          - "400"
-          - "401"
-          - "403"
-          - "404"
-          - "405"
-          - "417"
-          - "422"
-          - "444"
-          - "500"
-          - "501"
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
         msg:
           type: string
           description: Return message
           example: Success
         data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
           type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVOPageDTOAPI Token DTO:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
           description: Data
         timestamp:
           type: string
@@ -4556,25 +4805,27 @@ components:
           type: string
           description: Message code
           examples:
-          - "200"
-          - "204"
-          - "302"
-          - "400"
-          - "401"
-          - "403"
-          - "404"
-          - "405"
-          - "417"
-          - "422"
-          - "444"
-          - "500"
-          - "501"
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
         msg:
           type: string
           description: Return message
           example: Success
         data:
-          type: string
+          type:
+          - string
+          - "null"
           description: Data
         timestamp:
           type: string
@@ -4591,25 +4842,27 @@ components:
           type: string
           description: Message code
           examples:
-          - "200"
-          - "204"
-          - "302"
-          - "400"
-          - "401"
-          - "403"
-          - "404"
-          - "405"
-          - "417"
-          - "422"
-          - "444"
-          - "500"
-          - "501"
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
         msg:
           type: string
           description: Return message
           example: Success
         data:
-          type: string
+          type:
+          - string
+          - "null"
           description: Data
         timestamp:
           type: string
@@ -4626,25 +4879,27 @@ components:
           type: string
           description: Message code
           examples:
-          - "200"
-          - "204"
-          - "302"
-          - "400"
-          - "401"
-          - "403"
-          - "404"
-          - "405"
-          - "417"
-          - "422"
-          - "444"
-          - "500"
-          - "501"
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
         msg:
           type: string
           description: Return message
           example: Success
         data:
-          type: string
+          type:
+          - string
+          - "null"
           description: Data
         timestamp:
           type: string
@@ -4661,25 +4916,27 @@ components:
           type: string
           description: Message code
           examples:
-          - "200"
-          - "204"
-          - "302"
-          - "400"
-          - "401"
-          - "403"
-          - "404"
-          - "405"
-          - "417"
-          - "422"
-          - "444"
-          - "500"
-          - "501"
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
         msg:
           type: string
           description: Return message
           example: Success
         data:
-          type: string
+          type:
+          - string
+          - "null"
           description: Data
         timestamp:
           type: string
@@ -4696,60 +4953,27 @@ components:
           type: string
           description: Message code
           examples:
-          - "200"
-          - "204"
-          - "302"
-          - "400"
-          - "401"
-          - "403"
-          - "404"
-          - "405"
-          - "417"
-          - "422"
-          - "444"
-          - "500"
-          - "501"
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
         msg:
           type: string
           description: Return message
           example: Success
         data:
-          type: string
-          description: Data
-        timestamp:
-          type: string
-          description: Timestamp
-          example: 2025-03-19T01:38:31+08:00
-      required:
-      - code
-      - msg
-      - timestamp
-    UserProfileResult:
-      type: object
-      properties:
-        code:
-          type: string
-          description: Message code
-          examples:
-          - "200"
-          - "204"
-          - "302"
-          - "400"
-          - "401"
-          - "403"
-          - "404"
-          - "405"
-          - "417"
-          - "422"
-          - "444"
-          - "500"
-          - "501"
-        msg:
-          type: string
-          description: Return message
-          example: Success
-        data:
-          type: string
+          type:
+          - string
+          - "null"
           description: Data
         timestamp:
           type: string
@@ -4766,25 +4990,27 @@ components:
           type: string
           description: Message code
           examples:
-          - "200"
-          - "204"
-          - "302"
-          - "400"
-          - "401"
-          - "403"
-          - "404"
-          - "405"
-          - "417"
-          - "422"
-          - "444"
-          - "500"
-          - "501"
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
         msg:
           type: string
           description: Return message
           example: Success
         data:
-          type: string
+          type:
+          - string
+          - "null"
           description: Data
         timestamp:
           type: string
@@ -4795,7 +5021,8 @@ components:
       - msg
       - timestamp
   securitySchemes:
-    Session Auth:
+    Bearer Auth:
       type: http
-      name: Session Auth
-      scheme: basic
+      description: "JWT access token from /api/v1/auth/login, or an API token (cvt_...)"
+      name: Bearer Auth
+      scheme: bearer
