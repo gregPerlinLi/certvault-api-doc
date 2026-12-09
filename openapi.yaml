@@ -9,7 +9,7 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 3.0.18
+  version: 3.0.19
   summary: CertVault RESTful API Doc
   x-logo:
     url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
@@ -359,6 +359,36 @@ paths:
       description: List the API tokens of the current user
       operationId: listTokens
       parameters:
+      - name: keyword
+        in: query
+        description: "Search keywords (name, prefix or owner)"
+        required: false
+        schema:
+          type: string
+        example: ci
+      - name: status
+        in: query
+        description: "Status filter: active, expired, revoked"
+        required: false
+        schema:
+          type: string
+        example: active
+      - name: orderBy
+        in: query
+        description: "Order by field: name, owner, prefix, scopes, status, expiresAt,\
+          \ lastUsedAt, createdAt"
+        required: false
+        schema:
+          type: string
+        example: createdAt
+      - name: isAsc
+        in: query
+        description: Ascending or descending
+        required: false
+        schema:
+          type: boolean
+          default: true
+        example: false
       - name: page
         in: query
         description: Page number
@@ -454,6 +484,20 @@ paths:
         schema:
           type: string
         example: 72267ce5-e94a-4cdb-b35b-63f1f385b253
+      - name: status
+        in: query
+        description: "Validity filter: pending, active, expiring, expired"
+        required: false
+        schema:
+          type: string
+        example: active
+      - name: algorithm
+        in: query
+        description: "Key algorithm filter: RSA, EC, Ed25519"
+        required: false
+        schema:
+          type: string
+        example: RSA
       - name: page
         in: query
         description: Page number
@@ -1183,6 +1227,34 @@ paths:
         schema:
           type: string
         example: 3885be11-4084-4538-9fa0-70ffe4c4cbe0
+      - name: status
+        in: query
+        description: "Validity filter: pending, active, expiring, expired"
+        required: false
+        schema:
+          type: string
+        example: active
+      - name: algorithm
+        in: query
+        description: "Key algorithm filter: RSA, EC, Ed25519"
+        required: false
+        schema:
+          type: string
+        example: RSA
+      - name: type
+        in: query
+        description: "CA type filter: root, intermediate"
+        required: false
+        schema:
+          type: string
+        example: root
+      - name: available
+        in: query
+        description: Availability filter
+        required: false
+        schema:
+          type: boolean
+        example: true
       - name: page
         in: query
         description: Page number
@@ -2654,6 +2726,34 @@ paths:
         schema:
           type: string
         example: 3885be11-4084-4538-9fa0-70ffe4c4cbe0
+      - name: status
+        in: query
+        description: "Validity filter: pending, active, expiring, expired"
+        required: false
+        schema:
+          type: string
+        example: active
+      - name: algorithm
+        in: query
+        description: "Key algorithm filter: RSA, EC, Ed25519"
+        required: false
+        schema:
+          type: string
+        example: RSA
+      - name: type
+        in: query
+        description: "CA type filter: root, intermediate"
+        required: false
+        schema:
+          type: string
+        example: root
+      - name: available
+        in: query
+        description: Availability filter
+        required: false
+        schema:
+          type: boolean
+        example: true
       - name: page
         in: query
         description: Page number
@@ -3048,6 +3148,36 @@ paths:
         required: false
         schema:
           type: string
+      - name: keyword
+        in: query
+        description: "Search keywords (name, prefix or owner)"
+        required: false
+        schema:
+          type: string
+        example: ci
+      - name: status
+        in: query
+        description: "Status filter: active, expired, revoked"
+        required: false
+        schema:
+          type: string
+        example: active
+      - name: orderBy
+        in: query
+        description: "Order by field: name, owner, prefix, scopes, status, expiresAt,\
+          \ lastUsedAt, createdAt"
+        required: false
+        schema:
+          type: string
+        example: createdAt
+      - name: isAsc
+        in: query
+        description: Ascending or descending
+        required: false
+        schema:
+          type: boolean
+          default: true
+        example: false
       - name: page
         in: query
         required: false
@@ -3290,6 +3420,14 @@ paths:
         schema:
           type: string
         example: user
+      - name: role
+        in: query
+        description: "Role filter: 1 user, 2 admin, 3 superadmin"
+        required: false
+        schema:
+          type: integer
+          format: int32
+        example: 1
       - name: page
         in: query
         description: Page number
@@ -3558,6 +3696,14 @@ paths:
         schema:
           type: string
         example: user
+      - name: role
+        in: query
+        description: "Role filter: 1 user, 2 admin, 3 superadmin"
+        required: false
+        schema:
+          type: integer
+          format: int32
+        example: 1
       - name: page
         in: query
         description: Page number
@@ -3655,6 +3801,14 @@ paths:
         schema:
           type: string
         example: user
+      - name: role
+        in: query
+        description: "Role filter: 1 user, 2 admin, 3 superadmin"
+        required: false
+        schema:
+          type: integer
+          format: int32
+        example: 1
       - name: page
         in: query
         description: Page number
@@ -4051,6 +4205,77 @@ paths:
               example:
                 code: 200
                 msg: Success
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/superadmin/session/{uuid}/logout:
+    delete:
+      tags:
+      - Superadmin
+      summary: Force Logout a Session
+      description: Force logout a single session of any user
+      operationId: sessionForceLogout
+      parameters:
+      - name: uuid
+        in: path
+        description: Login record UUID
+        required: true
+        schema:
+          type: string
+        example: ce9aa242-796e-4baa-9f59-c82a918a9380
+      responses:
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 200
+                msg: Success
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+        "444":
+          description: Request Failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 444
+                msg: Failed
+                data: null
+                timestamp: 2025-04-04T09:45:34+08:00
+        "403":
+          description: Insufficient privileges
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 403
+                msg: Insufficient privileges.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
         "401":
