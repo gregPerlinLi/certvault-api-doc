@@ -9,7 +9,7 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 3.0.22
+  version: 3.0.23
   summary: CertVault RESTful API Doc
   x-logo:
     altText: CertVault Logo
@@ -22,6 +22,8 @@ security:
 tags:
 - name: Authentication
   description: Authentication API
+- name: Audit
+  description: Operation audit log
 - name: API Token
   description: Personal API token management
 - name: OpenID Connect
@@ -2936,6 +2938,96 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/audit:
+    get:
+      tags:
+      - Audit
+      summary: Get own audit log
+      description: Actions by the current user and actions by others on the user's
+        account and resources. Other actors are shown by role only. The time range
+        defaults to the last 7 days.
+      operationId: getOwnAuditLogs
+      parameters:
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: action
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: risk
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: success
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        "204":
+          description: No Data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullPageResult"
+              example:
+                code: 204
+                msg: No data
+                data:
+                  total: 0
+                  list: null
+                timestamp: 2025-04-04T15:46:18+08:00
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOPageDTOAudit Log DTO"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/superadmin/user/session:
     get:
       tags:
@@ -3282,6 +3374,220 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ResultVOLong"
+        "403":
+          description: Insufficient privileges
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 403
+                msg: Insufficient privileges.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/superadmin/audit:
+    get:
+      tags:
+      - Audit
+      summary: Get audit log
+      description: Query the audit log of all users. The time range defaults to the
+        last 7 days.
+      operationId: getAuditLogs
+      parameters:
+      - name: from
+        in: query
+        description: From (ISO date-time or epoch millis)
+        required: false
+        schema:
+          type: string
+      - name: to
+        in: query
+        description: To (ISO date-time or epoch millis)
+        required: false
+        schema:
+          type: string
+      - name: actor
+        in: query
+        description: Actor username
+        required: false
+        schema:
+          type: string
+      - name: category
+        in: query
+        description: Category
+        required: false
+        schema:
+          type: string
+      - name: action
+        in: query
+        description: Action
+        required: false
+        schema:
+          type: string
+      - name: risk
+        in: query
+        description: Risk level
+        required: false
+        schema:
+          type: string
+      - name: success
+        in: query
+        description: Outcome
+        required: false
+        schema:
+          type: boolean
+      - name: ip
+        in: query
+        description: IP address prefix
+        required: false
+        schema:
+          type: string
+      - name: keyword
+        in: query
+        description: Target name or id
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      - name: orderBy
+        in: query
+        description: time or actor
+        required: false
+        schema:
+          type: string
+      - name: isAsc
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      responses:
+        "403":
+          description: Insufficient privileges
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 403
+                msg: Insufficient privileges.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+        "204":
+          description: No Data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullPageResult"
+              example:
+                code: 204
+                msg: No data
+                data:
+                  total: 0
+                  list: null
+                timestamp: 2025-04-04T15:46:18+08:00
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOPageDTOAudit Log DTO"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/superadmin/audit/export:
+    get:
+      tags:
+      - Audit
+      summary: Export audit log
+      description: Download matching audit entries (newest first) as CSV or JSON.
+        The export itself is audited.
+      operationId: exportAuditLogs
+      parameters:
+      - name: format
+        in: query
+        required: false
+        schema:
+          type: string
+          default: csv
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: actor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: action
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: risk
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: success
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: ip
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
         "403":
           description: Insufficient privileges
           content:
@@ -5135,6 +5441,43 @@ components:
       - msg
       - timestamp
     ResultVOPageDTOCA Information DTO:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVOPageDTOAudit Log DTO:
       type: object
       properties:
         code:
