@@ -9,7 +9,7 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 3.0.31
+  version: 3.0.32
   summary: CertVault RESTful API Doc
   x-logo:
     altText: CertVault Logo
@@ -762,6 +762,52 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ResultVOPrivate Key Details DTO"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/cert/inspect:
+    post:
+      tags:
+      - User
+      summary: Inspect (auto-detect)
+      description: "Detects whether the input is a certificate, a certificate chain\
+        \ or a private key (PEM or DER) and returns the matching analysis"
+      operationId: inspect
+      requestBody:
+        description: Base64 of PEM text or DER bytes
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JsonNode"
+            example:
+              input: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0t...
+        required: true
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOInspect Result DTO"
+        "422":
+          description: Parameter Can Not be Null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 422
+                msg: Parameter cannot be null.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
         "401":
           description: Authentication required.
           content:
@@ -4909,6 +4955,43 @@ components:
       - msg
       - timestamp
     ResultVOPrivate Key Details DTO:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVOInspect Result DTO:
       type: object
       properties:
         code:
