@@ -9,11 +9,11 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 3.1.1
+  version: 3.1.2
   summary: CertVault RESTful API Doc
   x-logo:
-    altText: CertVault Logo
     url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
+    altText: CertVault Logo
 servers:
 - url: http://localhost:1888
   description: Generated server url
@@ -827,7 +827,10 @@ paths:
       tags:
       - User
       summary: Convert PEM to PFX(PKCS12)
-      description: Convert PEM format certificate and private key to PFX(PKCS12) format
+      description: "Convert PEM format certificate and private key to PFX(PKCS12)\
+        \ format. Protected with AES-256-CBC (PBKDF2-HMAC-SHA256) and an HMAC-SHA256\
+        \ MAC; set `compatible` to true for PBE-SHA1-3DES and HMAC-SHA1, which older\
+        \ Windows and macOS versions can import."
       operationId: convertPemToPfx
       requestBody:
         description: Certificate Base64
@@ -839,6 +842,7 @@ paths:
               cert: MIIB+zCCAVigAwIBAgIQJz+JlZg97kbB6ZnzUfe8pYDANBgk...
               privkey: LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0tCk1JSUV2Z0lCQU...
               password: password
+              compatible: false
         required: true
       responses:
         "422":
