@@ -9,11 +9,11 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 3.1.2
+  version: 3.2.0
   summary: CertVault RESTful API Doc
   x-logo:
-    url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
     altText: CertVault Logo
+    url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
 servers:
 - url: http://localhost:1888
   description: Generated server url
@@ -26,6 +26,8 @@ tags:
   description: Operation audit log
 - name: API Token
   description: Personal API token management
+- name: PKI
+  description: Public CA certificate repository (no authentication)
 - name: OpenID Connect
   description: OpenID Connect Integration API
 - name: User
@@ -2613,6 +2615,30 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /pki/ca/{uuid}.crt:
+    get:
+      tags:
+      - PKI
+      summary: Download a CA certificate
+      description: "DER encoded CA certificate (application/pkix-cert), as linked\
+        \ from the CA issuers field of certificates issued by this platform. Deleted\
+        \ CAs return 404."
+      operationId: caCertificate
+      parameters:
+      - name: uuid
+        in: path
+        description: CA UUID
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+                format: byte
   /api/v1/user/session:
     get:
       tags:
