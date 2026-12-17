@@ -9,11 +9,11 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 3.3.0
+  version: 3.4.0
   summary: CertVault RESTful API Doc
   x-logo:
-    altText: CertVault Logo
     url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
+    altText: CertVault Logo
 servers:
 - url: http://localhost:1888
   description: Generated server url
@@ -26,8 +26,6 @@ tags:
   description: Operation audit log
 - name: API Token
   description: Personal API token management
-- name: PKI
-  description: Public CA certificate repository (no authentication)
 - name: OpenID Connect
   description: OpenID Connect Integration API
 - name: User
@@ -36,6 +34,8 @@ tags:
   description: Superadmin API
 - name: Admin
   description: Admin API
+- name: PKI
+  description: Public CA certificate and CRL repository (no authentication)
 paths:
   /api/v1/user/cert/ssl/{uuid}:
     put:
@@ -60,6 +60,7 @@ paths:
               $ref: "#/components/schemas/JsonNode"
             example:
               expiry: 365
+              revokeOld: false
         required: true
       responses:
         "200":
@@ -139,6 +140,15 @@ paths:
         schema:
           type: string
         example: 3885be11-4084-4538-9fa0-70ffe4c4cbe0
+      - name: revokeReason
+        in: query
+        description: "Also revoke the certificate if it has not expired, with this\
+          \ RFC 5280 reason code (5 = cessationOfOperation). Omit to only delete."
+        required: false
+        schema:
+          type: integer
+          format: int32
+        example: 5
       responses:
         "403":
           description: Not Your Resource
@@ -632,6 +642,87 @@ paths:
                 msg: The xxx does not exist.
                 data: null
                 timestamp: 2025-04-04T15:56:39+08:00
+        "444":
+          description: Request Failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 444
+                msg: Failed
+                data: null
+                timestamp: 2025-04-04T09:45:34+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/cert/ssl/{uuid}/revoke:
+    post:
+      tags:
+      - User
+      summary: Revoke Certificate
+      description: "Put the SSL certificate on its CA's CRL. Reasons (RFC 5280): 0\
+        \ unspecified, 1 keyCompromise, 3 affiliationChanged, 4 superseded, 5 cessationOfOperation,\
+        \ 9 privilegeWithdrawn (admins only). keyCompromise also revokes every earlier\
+        \ version of the certificate, which shares its key; `allVersions` does the\
+        \ same for other reasons. `invalidityDate` (ISO date-time) is kept for keyCompromise."
+      operationId: revokeCert
+      parameters:
+      - name: uuid
+        in: path
+        description: SSL certificate UUID
+        required: true
+        schema:
+          type: string
+        example: 3885be11-4084-4538-9fa0-70ffe4c4cbe0
+      requestBody:
+        description: Revocation
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JsonNode"
+            example:
+              reason: 1
+              invalidityDate: 2026-12-01T08:00:00
+              allVersions: false
+        required: true
+      responses:
+        "403":
+          description: Not Your Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 403
+                msg: The resource is not yours.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOListString"
         "444":
           description: Request Failed
           content:
@@ -1486,6 +1577,85 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ResultVOResponse CA DTO"
+        "444":
+          description: Request Failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 444
+                msg: Failed
+                data: null
+                timestamp: 2025-04-04T09:45:34+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/admin/cert/ca/{uuid}/revoke:
+    post:
+      tags:
+      - Admin
+      summary: Revoke CA
+      description: "Put every version of the intermediate CA on its parent CA's CRL\
+        \ and disable it. Root CAs cannot be revoked. Reasons (RFC 5280): 0 unspecified,\
+        \ 1 keyCompromise, 2 cACompromise, 3 affiliationChanged, 4 superseded, 5 cessationOfOperation,\
+        \ 9 privilegeWithdrawn."
+      operationId: revokeCa
+      parameters:
+      - name: uuid
+        in: path
+        description: CA UUID
+        required: true
+        schema:
+          type: string
+        example: bf35ecb1-9b67-4083-9476-e264ba153188
+      requestBody:
+        description: Revocation
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JsonNode"
+            example:
+              reason: 2
+              invalidityDate: 2026-12-01T08:00:00
+        required: true
+      responses:
+        "403":
+          description: Insufficient privileges
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 403
+                msg: Insufficient privileges.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOListString"
         "444":
           description: Request Failed
           content:
@@ -2615,6 +2785,53 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /pki/crl/{uuid}.pem:
+    get:
+      tags:
+      - PKI
+      summary: Download a CRL (PEM)
+      description: "The same CRL PEM encoded, for nginx ssl_crl, Envoy, curl --crlfile\
+        \ and OpenSSL -CRLfile."
+      operationId: crlPem
+      parameters:
+      - name: uuid
+        in: path
+        description: CA UUID
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+                format: byte
+  /pki/crl/{uuid}.crl:
+    get:
+      tags:
+      - PKI
+      summary: Download a CRL
+      description: "The current DER encoded CRL of a CA (application/pkix-crl), as\
+        \ linked from the CRL Distribution Points of certificates issued by this platform.\
+        \ Deleted CAs keep publishing."
+      operationId: crl
+      parameters:
+      - name: uuid
+        in: path
+        description: CA UUID
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+                format: byte
   /pki/ca/{uuid}.crt:
     get:
       tags:
@@ -4950,6 +5167,43 @@ components:
       - organization
       - organizationalUnit
       - province
+    ResultVOListString:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
     ResultVOString:
       type: object
       properties:
