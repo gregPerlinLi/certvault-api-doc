@@ -9,11 +9,11 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 3.4.1
+  version: 3.4.3
   summary: CertVault RESTful API Doc
   x-logo:
-    url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
     altText: CertVault Logo
+    url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
 servers:
 - url: http://localhost:1888
   description: Generated server url
@@ -821,6 +821,89 @@ paths:
                 msg: No data
                 data: null
                 timestamp: 2025-04-04T15:46:18+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/cert/ssl/{uuid}/mobileconfig:
+    post:
+      tags:
+      - User
+      summary: Export SSL Certificate as Apple Configuration Profile
+      description: "A .mobileconfig profile (Base64) installing the certificate and\
+        \ its private key as an identity (PKCS#12) on iOS, iPadOS, macOS and visionOS,\
+        \ for client authentication. Needs the account password, like a private key\
+        \ export. `p12Password` encrypts the key and is asked for on the device; it\
+        \ is not stored in the profile. `includeChain` also installs the issuing CAs.\
+        \ `compatible` uses PBE-SHA1-3DES for older systems."
+      operationId: getCertificateProfile
+      parameters:
+      - name: uuid
+        in: path
+        description: SSL certificate UUID
+        required: true
+        schema:
+          type: string
+        example: 3885be11-4084-4538-9fa0-70ffe4c4cbe0
+      requestBody:
+        description: Account password and private key protection
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JsonNode"
+            example:
+              password: "123456"
+              p12Password: device-install-secret
+              includeChain: true
+              compatible: false
+        required: true
+      responses:
+        "444":
+          description: Password validation failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 403
+                msg: Password validation failed
+                data: null
+                timestamp: 2025-04-04T09:45:34+08:00
+        "403":
+          description: Not Your Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 403
+                msg: The resource is not yours.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOString"
         "401":
           description: Authentication required.
           content:
@@ -2817,6 +2900,32 @@ paths:
         \ linked from the CRL Distribution Points of certificates issued by this platform.\
         \ Deleted CAs keep publishing."
       operationId: crl
+      parameters:
+      - name: uuid
+        in: path
+        description: CA UUID
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+                format: byte
+  /pki/ca/{uuid}.mobileconfig:
+    get:
+      tags:
+      - PKI
+      summary: Download an Apple configuration profile for a CA
+      description: "A .mobileconfig profile (application/x-apple-aspen-config) installing\
+        \ the CA and every CA above it, for iOS, iPadOS, macOS and visionOS. Open\
+        \ it in Safari on the device. After installing, full trust must be turned\
+        \ on in Settings > General > About > Certificate Trust Settings. Deleted CAs\
+        \ return 404."
+      operationId: caProfile
       parameters:
       - name: uuid
         in: path
