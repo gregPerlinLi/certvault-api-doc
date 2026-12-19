@@ -9,11 +9,11 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 3.5.0
+  version: 3.5.1
   summary: CertVault RESTful API Doc
   x-logo:
-    url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
     altText: CertVault Logo
+    url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
 servers:
 - url: http://localhost:1888
   description: Generated server url
@@ -472,6 +472,59 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CreatedApiTokenResult"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/token/{uuid}/rotate:
+    post:
+      tags:
+      - API Token
+      summary: Rotate API Token
+      description: "Replace the value of an API token of the current user. The old\
+        \ value stops working at once; the new one is only returned in this response.\
+        \ The expiry is reset to the token's lifetime counted from now (never-expiring\
+        \ tokens stay so), unless expiresAt or expiresInDays is given. Expired tokens\
+        \ can be rotated; revoked tokens cannot."
+      operationId: rotateToken
+      parameters:
+      - name: uuid
+        in: path
+        description: Token UUID
+        required: true
+        schema:
+          type: string
+      requestBody:
+        description: Optional new lifetime
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Rotate API Token DTO"
+      responses:
+        "200":
+          description: Rotated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedApiTokenResult"
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
         "401":
           description: Authentication required.
           content:
@@ -2202,6 +2255,106 @@ paths:
                 msg: Insufficient privileges.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/token/{uuid}:
+    delete:
+      tags:
+      - API Token
+      summary: Revoke API Token
+      description: Revoke an API token of the current user
+      operationId: revokeToken
+      parameters:
+      - name: uuid
+        in: path
+        description: Token UUID
+        required: true
+        schema:
+          type: string
+      responses:
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 200
+                msg: Success
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+    patch:
+      tags:
+      - API Token
+      summary: Update API Token
+      description: "Change the name, scopes, permissions or expiry of an API token\
+        \ of the current user. Omitted fields are kept; scopes and permissions are\
+        \ replaced together. The token value does not change. Revoked tokens cannot\
+        \ be changed."
+      operationId: updateToken
+      parameters:
+      - name: uuid
+        in: path
+        description: Token UUID
+        required: true
+        schema:
+          type: string
+      requestBody:
+        description: Changes
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Update API Token DTO"
+        required: true
+      responses:
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOAPI Token DTO"
         "401":
           description: Authentication required.
           content:
@@ -4714,54 +4867,6 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
-  /api/v1/user/token/{uuid}:
-    delete:
-      tags:
-      - API Token
-      summary: Revoke API Token
-      description: Revoke an API token of the current user
-      operationId: revokeToken
-      parameters:
-      - name: uuid
-        in: path
-        description: Token UUID
-        required: true
-        schema:
-          type: string
-      responses:
-        "404":
-          description: No Static Resource
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/NullResult"
-              example:
-                code: 404
-                msg: The xxx does not exist.
-                data: null
-                timestamp: 2025-04-04T15:56:39+08:00
-        "200":
-          description: Request Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/NullResult"
-              example:
-                code: 200
-                msg: Success
-                data: null
-                timestamp: 2025-04-04T16:16:02+08:00
-        "401":
-          description: Authentication required.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/NullResult"
-              example:
-                code: 401
-                msg: Authentication required.
-                data: null
-                timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/session/{uuid}/logout:
     delete:
       tags:
@@ -5239,6 +5344,13 @@ components:
           items:
             type: string
           uniqueItems: true
+        expiresAt:
+          type:
+          - string
+          - "null"
+          description: "Exact expiry time (ISO 8601), in the future and at most 3650\
+            \ days ahead. Takes precedence over expiresInDays."
+          example: 2027-06-30T18:00:00
         expiresInDays:
           type:
           - string
@@ -5248,6 +5360,23 @@ components:
       required:
       - name
       - scopes
+    Rotate API Token DTO:
+      type: object
+      description: "Replace the token value. Without a new lifetime, the expiry is\
+        \ reset to the token's original duration."
+      properties:
+        expiresAt:
+          type:
+          - string
+          - "null"
+          description: New exact expiry time (ISO 8601)
+        expiresInDays:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: "New lifetime in days from now, 0 for never"
+          example: 90
     Request Certificate DTO:
       type: object
       description: Data transfer object for requesting SSL certificates or Certificate
@@ -5783,6 +5912,90 @@ components:
       required:
       - caUuid
       - username
+    Update API Token DTO:
+      type: object
+      description: Change an API token; omitted fields are kept. The token value does
+        not change.
+      properties:
+        name:
+          type:
+          - string
+          - "null"
+          description: Token name
+          example: CI pipeline
+        scopes:
+          type:
+          - array
+          - "null"
+          description: "Scopes: read, write, admin; given together with permissions"
+          example:
+          - read
+          - write
+          items:
+            type: string
+          uniqueItems: true
+        permissions:
+          type:
+          - array
+          - "null"
+          description: Fine-grained permissions; replaces the current ones when scopes
+            is given
+          example:
+          - ssl:issue
+          items:
+            type: string
+          uniqueItems: true
+        expiresAt:
+          type:
+          - string
+          - "null"
+          description: "Exact expiry time (ISO 8601), in the future"
+          example: 2027-06-30T18:00:00
+        expiresInDays:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: Lifetime in days from now; 0 for never. Ignored when expiresAt
+            is given
+          example: 90
+    ResultVOAPI Token DTO:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
     Update User Profile DTO:
       type: object
       description: Data transfer object for updating user profile information
