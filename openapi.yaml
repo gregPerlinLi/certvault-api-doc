@@ -9,7 +9,7 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 3.4.4
+  version: 3.5.0
   summary: CertVault RESTful API Doc
   x-logo:
     url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
@@ -2966,6 +2966,33 @@ paths:
               schema:
                 type: string
                 format: byte
+  /api/v1/user/token/permissions:
+    get:
+      tags:
+      - API Token
+      summary: List API Token Permissions
+      description: "Fine-grained permissions that can be granted to an API token,\
+        \ grouped by scope, with the lowest account role able to grant each and whether\
+        \ it must be selected explicitly"
+      operationId: listPermissions
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOListMapStringObject"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/session:
     get:
       tags:
@@ -5197,6 +5224,21 @@ components:
           items:
             type: string
           uniqueItems: true
+        permissions:
+          type:
+          - array
+          - "null"
+          description: "Fine-grained permissions under the scopes. A scope without\
+            \ any of its permissions keeps all of them; selecting some limits the\
+            \ token to those. Private key exports (ssl:privkey, ca:privkey) must always\
+            \ be selected explicitly. See GET /api/v1/user/token/permissions."
+          example:
+          - ssl:read
+          - ssl:issue
+          - ssl:renew
+          items:
+            type: string
+          uniqueItems: true
         expiresInDays:
           type:
           - string
@@ -5856,6 +5898,43 @@ components:
       - msg
       - timestamp
     ResultVOPageDTOAPI Token DTO:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVOListMapStringObject:
       type: object
       properties:
         code:
