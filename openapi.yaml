@@ -9,17 +9,19 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 3.5.3
+  version: 3.6.0
   summary: CertVault RESTful API Doc
   x-logo:
-    url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
     altText: CertVault Logo
+    url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
 servers:
 - url: http://localhost:1888
   description: Generated server url
 security:
 - Bearer Auth: []
 tags:
+- name: Private Key Link
+  description: One-time private key download links created through MCP
 - name: Authentication
   description: Authentication API
 - name: Audit
@@ -32,6 +34,8 @@ tags:
   description: Common User API
 - name: Superadmin
   description: Superadmin API
+- name: MCP
+  description: Model Context Protocol endpoint for AI clients
 - name: Admin
   description: Admin API
 - name: PKI
@@ -536,6 +540,94 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/privkey-link/{ticket}:
+    get:
+      tags:
+      - Private Key Link
+      summary: Inspect a Private Key Link
+      description: "The certificate a one-time link unlocks, without using it up.\
+        \ Only the user the link was made for, signed in, can see it."
+      operationId: inspect
+      parameters:
+      - name: ticket
+        in: path
+        description: Ticket from the link
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOInfo"
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+    post:
+      tags:
+      - Private Key Link
+      summary: Redeem a Private Key Link
+      description: Use the link up and return the private key (Base64 of the PEM)
+        with the certificate UUID. The link works once; the web UI converts the key
+        to the chosen format.
+      operationId: redeem
+      parameters:
+      - name: ticket
+        in: path
+        description: Ticket from the link
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVORedeemed"
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/cert/ssl:
     get:
       tags:
@@ -1012,7 +1104,7 @@ paths:
         \ a private key (PEM or DER) or a PKCS#12 (PFX) file and returns the matching\
         \ analysis. For a protected PFX send the password in `password`; without it\
         \ the result only says that a password is required."
-      operationId: inspect
+      operationId: inspect_1
       requestBody:
         description: Base64 of PEM text or DER bytes
         content:
@@ -3238,6 +3330,31 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/mcp:
+    get:
+      tags:
+      - MCP
+      summary: MCP Endpoint
+      description: "Whether AI clients can connect, and where"
+      operationId: info
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOMcpInfo"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/cert/ssl/{uuid}/cer:
     get:
       tags:
@@ -4091,6 +4208,12 @@ paths:
         required: false
         schema:
           type: string
+      - name: client
+        in: query
+        description: "Client: WEB, CLI, API, MCP, SYSTEM"
+        required: false
+        schema:
+          type: string
       - name: page
         in: query
         required: false
@@ -4215,6 +4338,11 @@ paths:
         schema:
           type: string
       - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: client
         in: query
         required: false
         schema:
@@ -5377,6 +5505,43 @@ components:
           format: int32
           description: "New lifetime in days from now, 0 for never"
           example: 90
+    ResultVORedeemed:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
     Request Certificate DTO:
       type: object
       description: Data transfer object for requesting SSL certificates or Certificate
@@ -6185,6 +6350,80 @@ components:
       - msg
       - timestamp
     ResultVOPageDTOLogin Record DTO:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVOInfo:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVOMcpInfo:
       type: object
       properties:
         code:
