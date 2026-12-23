@@ -9,7 +9,7 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 3.6.1
+  version: 3.7.0
   summary: CertVault RESTful API Doc
   x-logo:
     altText: CertVault Logo
@@ -26,6 +26,8 @@ tags:
   description: Authentication API
 - name: Audit
   description: Operation audit log
+- name: OAuth
+  description: "Authorized applications: AI clients (MCP) and the CertVault CLI"
 - name: API Token
   description: Personal API token management
 - name: OpenID Connect
@@ -606,6 +608,183 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ResultVORedeemed"
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/oauth/request/{ticket}:
+    get:
+      tags:
+      - OAuth
+      summary: Get Authorization Request
+      description: "What an application asks for, for the consent page"
+      operationId: request
+      parameters:
+      - name: ticket
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVORequest"
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+    post:
+      tags:
+      - OAuth
+      summary: Answer Authorization Request
+      description: Returns the URL that takes the browser back to the application
+      operationId: decide
+      parameters:
+      - name: ticket
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Decision"
+        required: true
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVORedirect"
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/oauth/device/{code}:
+    get:
+      tags:
+      - OAuth
+      summary: Get Device Sign-in Request
+      description: What a device code shown by the CertVault CLI asks for
+      operationId: device
+      parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVORequest"
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+    post:
+      tags:
+      - OAuth
+      summary: Answer Device Sign-in Request
+      operationId: decideDevice
+      parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Decision"
+        required: true
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOVoid"
         "404":
           description: No Static Resource
           content:
@@ -3330,6 +3509,46 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/oauth/app:
+    get:
+      tags:
+      - OAuth
+      summary: List Authorized Applications
+      description: Applications the current user authorized
+      operationId: apps
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOPageDTOApp"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/mcp:
     get:
       tags:
@@ -4053,6 +4272,51 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ResultVOPageDTOAPI Token DTO"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/superadmin/oauth/app:
+    get:
+      tags:
+      - OAuth
+      summary: List All Authorized Applications
+      description: Applications authorized by any user
+      operationId: allApps
+      parameters:
+      - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOPageDTOApp"
         "401":
           description: Authentication required.
           content:
@@ -5066,6 +5330,48 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/oauth/app/{id}:
+    delete:
+      tags:
+      - OAuth
+      summary: Revoke Authorized Application
+      description: Its tokens stop working immediately
+      operationId: revoke
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOVoid"
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/logout:
     delete:
       tags:
@@ -5307,6 +5613,47 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/superadmin/oauth/app/{id}:
+    delete:
+      tags:
+      - OAuth
+      summary: Revoke Any Authorized Application
+      operationId: revokeAny
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOVoid"
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/auth/logout:
     delete:
       tags:
@@ -5506,6 +5853,90 @@ components:
           description: "New lifetime in days from now, 0 for never"
           example: 90
     ResultVORedeemed:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    Decision:
+      type: object
+      properties:
+        approve:
+          type: boolean
+        scopes:
+          type: array
+          items:
+            type: string
+          uniqueItems: true
+    ResultVORedirect:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVOVoid:
       type: object
       properties:
         code:
@@ -6387,6 +6818,80 @@ components:
       - msg
       - timestamp
     ResultVOInfo:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVORequest:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVOPageDTOApp:
       type: object
       properties:
         code:
