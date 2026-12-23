@@ -9,7 +9,7 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 3.7.2
+  version: 3.7.3
   summary: CertVault RESTful API Doc
   x-logo:
     altText: CertVault Logo
@@ -2236,7 +2236,7 @@ paths:
       tags:
       - Admin
       summary: Unbind CA Certificate from Users
-      description: Batch unbind users from specified CA certificate
+      description: Batch unbind users from specified CA certificate (CA owner or superadmin)
       operationId: unbindCasFromUsers
       requestBody:
         description: List of CA-User binding entities
@@ -2319,7 +2319,7 @@ paths:
       tags:
       - Admin
       summary: Bind CA Certificate to Users
-      description: Batch bind users to specified CA certificate
+      description: Batch bind users to specified CA certificate (CA owner or superadmin)
       operationId: bindCasToUsers
       requestBody:
         description: List of CA-User binding entities
@@ -2402,7 +2402,7 @@ paths:
       tags:
       - Admin
       summary: Unbind CA Certificate from User
-      description: Unbind a specified CA certificate from a user
+      description: Unbind a specified CA certificate from a user (CA owner or superadmin)
       operationId: unbindCaFromUser
       requestBody:
         description: CA-User binding entity
@@ -2472,7 +2472,8 @@ paths:
       tags:
       - Admin
       summary: Bind CA Certificate to User
-      description: Bind a specified CA for user to sign SSL certificates
+      description: Bind a specified CA for user to sign SSL certificates (CA owner
+        or superadmin)
       operationId: bindCaToUser
       requestBody:
         description: CA-User binding entity
