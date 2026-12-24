@@ -9,7 +9,7 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 3.8.0
+  version: 3.8.1
   summary: CertVault RESTful API Doc
   x-logo:
     url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
@@ -1817,6 +1817,20 @@ paths:
               schema:
                 $ref: "#/components/schemas/AccessTokenResult"
   /api/v1/admin/cert/cross:
+    get:
+      tags:
+      - Cross-signing
+      summary: List Cross-signings
+      description: "Published cross certificates involving a CA of the current user,\
+        \ those expired within 30 days included; superadmins see all"
+      operationId: links
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOListLink"
     post:
       tags:
       - Cross-signing
@@ -7750,6 +7764,43 @@ components:
       - msg
       - timestamp
     ResultVOPageDTOUser Profile DTO:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVOListLink:
       type: object
       properties:
         code:
