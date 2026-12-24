@@ -9,17 +9,19 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 3.7.4
+  version: 3.8.0
   summary: CertVault RESTful API Doc
   x-logo:
-    altText: CertVault Logo
     url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
+    altText: CertVault Logo
 servers:
 - url: http://localhost:1888
   description: Generated server url
 security:
 - Bearer Auth: []
 tags:
+- name: Cross-signing
+  description: Let devices trusting one root accept certificates of another CA
 - name: Private Key Link
   description: One-time private key download links created through MCP
 - name: Authentication
@@ -1814,6 +1816,155 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AccessTokenResult"
+  /api/v1/admin/cert/cross:
+    post:
+      tags:
+      - Cross-signing
+      summary: Cross-sign a CA
+      description: The issuer signs the name and key of the subject. For the owner
+        of both CAs and superadmins; needs the account password.
+      operationId: sign
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignBody"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOCertInfo"
+  /api/v1/admin/cert/cross/request:
+    get:
+      tags:
+      - Cross-signing
+      summary: List Cross-signing Requests
+      description: Own requests and those to answer; superadmins see all
+      operationId: requests
+      parameters:
+      - name: open
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOPageDTORequest"
+    post:
+      tags:
+      - Cross-signing
+      summary: Request Cross-signing
+      description: Ask the owner of the CA that is not yours
+      operationId: request_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignBody"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVORequest"
+  /api/v1/admin/cert/cross/request/{uuid}/sign:
+    post:
+      tags:
+      - Cross-signing
+      summary: Sign Approved Request
+      description: "Signs exactly what was approved, once. For the requester; needs\
+        \ the account password."
+      operationId: signApproved
+      parameters:
+      - name: uuid
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PasswordBody"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOCertInfo"
+  /api/v1/admin/cert/cross/request/{uuid}/decision:
+    post:
+      tags:
+      - Cross-signing
+      summary: Answer Cross-signing Request
+      description: For the owner of the other CA and superadmins. Rejecting also withdraws
+        an approval that was not used yet.
+      operationId: decide_1
+      parameters:
+      - name: uuid
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DecisionBody"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVORequest"
+  /api/v1/admin/cert/cross/preview:
+    post:
+      tags:
+      - Cross-signing
+      summary: Preview Cross-signing
+      description: "Checks whether the issuer can sign the subject, without signing"
+      operationId: preview
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignBody"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOPreview"
   /api/v1/admin/cert/ca:
     get:
       tags:
@@ -2162,6 +2313,38 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/admin/cert/ca/{uuid}/certificates/{cert}/revoke:
+    post:
+      tags:
+      - Cross-signing
+      summary: Revoke Cross Certificate
+      description: "Puts this certificate on the CRL of its issuer. The CA keeps working\
+        \ for devices trusting its other roots. Reasons: 0, 3, 4, 5, 9."
+      operationId: revoke
+      parameters:
+      - name: uuid
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: cert
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RevokeBody"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOCertInfo"
   /api/v1/admin/cert/ca/import:
     post:
       tags:
@@ -3239,6 +3422,37 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/admin/cert/ca/{uuid}/certificates/{cert}:
+    patch:
+      tags:
+      - Cross-signing
+      summary: Publish Cross Certificate
+      description: Whether exported chains and the .p7c file use it
+      operationId: publish
+      parameters:
+      - name: uuid
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: cert
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublishBody"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOCertInfo"
   /api/v1/admin/cert/ca/{uuid}/available:
     patch:
       tags:
@@ -3326,6 +3540,30 @@ paths:
         \ linked from the CRL Distribution Points of certificates issued by this platform.\
         \ Deleted CAs keep publishing."
       operationId: crl
+      parameters:
+      - name: uuid
+        in: path
+        description: CA UUID
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+                format: byte
+  /pki/ca/{uuid}.p7c:
+    get:
+      tags:
+      - PKI
+      summary: Download certificates other CAs signed for a CA
+      description: Certs-only PKCS#7 (application/pkcs7-mime) with the certificate
+        from the parent CA and the published cross certificates. 404 when there are
+        none.
+      operationId: caBundle
       parameters:
       - name: uuid
         in: path
@@ -3575,6 +3813,60 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/cert/ssl/{uuid}/chains:
+    get:
+      tags:
+      - User
+      summary: List Certificate Chains
+      description: "Valid chains, one per root. More than one when a CA in the chain\
+        \ is cross-signed."
+      operationId: getCertificateChains
+      parameters:
+      - name: uuid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "403":
+          description: Not Your Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 403
+                msg: The resource is not yours.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOListChain DTO"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/cert/ssl/{uuid}/cer:
     get:
       tags:
@@ -3606,6 +3898,13 @@ paths:
           type: boolean
           default: true
         example: true
+      - name: anchor
+        in: query
+        description: "UUID of the root the chain ends at, one of those listed by /chains\
+          \ (default: the usual chain)"
+        required: false
+        schema:
+          type: string
       responses:
         "403":
           description: Not Your Resource
@@ -3800,6 +4099,60 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/cert/ca/{uuid}/chains:
+    get:
+      tags:
+      - User
+      summary: List Certificate Chains
+      description: "Valid chains, one per root. More than one when a CA in the chain\
+        \ is cross-signed."
+      operationId: getCaChains
+      parameters:
+      - name: uuid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "403":
+          description: Not Your Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 403
+                msg: The resource is not yours.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOListChain DTO"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/cert/ca/{uuid}/cer:
     get:
       tags:
@@ -3831,6 +4184,13 @@ paths:
           type: boolean
           default: true
         example: true
+      - name: anchor
+        in: query
+        description: "UUID of the root the chain ends at, one of those listed by /chains\
+          \ (default: the usual chain)"
+        required: false
+        schema:
+          type: string
       responses:
         "403":
           description: Not Your Resource
@@ -4880,6 +5240,54 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/admin/cert/cross/request/count:
+    get:
+      tags:
+      - Cross-signing
+      summary: Count Waiting Requests
+      description: "Requests to answer, and approved ones to sign"
+      operationId: waiting
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOLong"
+  /api/v1/admin/cert/cross/candidate:
+    get:
+      tags:
+      - Cross-signing
+      summary: List CAs for Cross-signing
+      description: "Usable CAs of every admin: those of others need their approval"
+      operationId: candidates
+      parameters:
+      - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOPageDTOCaRef"
   /api/v1/admin/cert/ca/{uuid}/count:
     get:
       tags:
@@ -4933,6 +5341,27 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/admin/cert/ca/{uuid}/certificates:
+    get:
+      tags:
+      - Cross-signing
+      summary: List Certificates of a CA
+      description: "Its own, earlier versions, cross certificates it got and those\
+        \ it signed for other CAs"
+      operationId: certificates
+      parameters:
+      - name: uuid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOCertificates"
   /api/v1/admin/cert/ca/{uuid}/cer:
     get:
       tags:
@@ -5337,7 +5766,7 @@ paths:
       - OAuth
       summary: Revoke Authorized Application
       description: Its tokens stop working immediately
-      operationId: revoke
+      operationId: revoke_1
       parameters:
       - name: id
         in: path
@@ -5675,6 +6104,25 @@ paths:
                 msg: Logout Success
                 data: null
                 timestamp: 2025-04-04T09:45:34+08:00
+  /api/v1/admin/cert/cross/request/{uuid}:
+    delete:
+      tags:
+      - Cross-signing
+      summary: Cancel Cross-signing Request
+      operationId: cancel
+      parameters:
+      - name: uuid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVORequest"
 components:
   schemas:
     CertResponseResult:
@@ -6437,6 +6885,145 @@ components:
       required:
       - password
       - username
+    SignBody:
+      type: object
+      properties:
+        subjectUuid:
+          type: string
+        issuerUuid:
+          type: string
+        expiry:
+          type: integer
+          format: int32
+        renewal:
+          type: boolean
+        password:
+          type: string
+        note:
+          type: string
+    ResultVOCertInfo:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVORequest:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    PasswordBody:
+      type: object
+      properties:
+        password:
+          type: string
+    DecisionBody:
+      type: object
+      properties:
+        approve:
+          type: boolean
+        note:
+          type: string
+    ResultVOPreview:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
     ResultVOResponse CA DTO:
       type: object
       properties:
@@ -6474,6 +7061,12 @@ components:
       - code
       - msg
       - timestamp
+    RevokeBody:
+      type: object
+      properties:
+        reason:
+          type: integer
+          format: int32
     Import Certificate DTO:
       type: object
       description: Data transfer object for importing certificates with private key
@@ -6633,6 +7226,11 @@ components:
       required:
       - role
       - username
+    PublishBody:
+      type: object
+      properties:
+        published:
+          type: boolean
     ResultVOBoolean:
       type: object
       properties:
@@ -6855,43 +7453,6 @@ components:
       - code
       - msg
       - timestamp
-    ResultVORequest:
-      type: object
-      properties:
-        code:
-          type: string
-          description: Message code
-          examples:
-          - 200
-          - 204
-          - 302
-          - 400
-          - 401
-          - 403
-          - 404
-          - 405
-          - 417
-          - 422
-          - 444
-          - 500
-          - 501
-        msg:
-          type: string
-          description: Return message
-          example: Success
-        data:
-          type:
-          - string
-          - "null"
-          description: Data
-        timestamp:
-          type: string
-          description: Timestamp
-          example: 2025-03-19T01:38:31+08:00
-      required:
-      - code
-      - msg
-      - timestamp
     ResultVOPageDTOApp:
       type: object
       properties:
@@ -6967,6 +7528,43 @@ components:
       - msg
       - timestamp
     ResultVOPageDTOCertificate Info DTO:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVOListChain DTO:
       type: object
       properties:
         code:
@@ -7152,6 +7750,117 @@ components:
       - msg
       - timestamp
     ResultVOPageDTOUser Profile DTO:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVOPageDTORequest:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVOPageDTOCaRef:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVOCertificates:
       type: object
       properties:
         code:
