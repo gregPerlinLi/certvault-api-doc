@@ -9,17 +9,19 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 3.10.0
+  version: 3.11.0
   summary: CertVault RESTful API Doc
   x-logo:
-    altText: CertVault Logo
     url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
+    altText: CertVault Logo
 servers:
 - url: http://localhost:1888
   description: Generated server url
 security:
 - Bearer Auth: []
 tags:
+- name: OIDC Providers
+  description: Sign-in providers managed in the web UI
 - name: Private Key Link
   description: One-time private key download links created through MCP
 - name: Passkey
@@ -206,6 +208,45 @@ paths:
                 msg: Failed
                 data: null
                 timestamp: 2025-04-04T09:45:34+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/superadmin/oidc/{id}:
+    put:
+      tags:
+      - OIDC Providers
+      summary: Save a Sign-in Provider
+      description: Adds or changes a provider. Saving one of the environment replaces
+        it. Leave out `clientSecret` to keep the current one. Needs the account password
+        or a passkey.
+      operationId: save
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveBody"
+        required: true
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOView"
         "401":
           description: Authentication required.
           content:
@@ -1881,6 +1922,75 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/superadmin/oidc/{id}/delete:
+    post:
+      tags:
+      - OIDC Providers
+      summary: Delete a Sign-in Provider
+      description: Or go back to the one of the environment it replaces. Needs the
+        account password or a passkey.
+      operationId: remove
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IdentityProof"
+        required: true
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOVoid"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/superadmin/oidc/discover:
+    post:
+      tags:
+      - OIDC Providers
+      summary: Read Issuer Configuration
+      description: Endpoints from the issuer's /.well-known/openid-configuration
+      operationId: discover
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiscoverBody"
+        required: true
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVODiscovery"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/auth/refresh:
     post:
       tags:
@@ -3113,7 +3223,7 @@ paths:
       tags:
       - Passkey
       summary: Remove a Passkey
-      operationId: remove
+      operationId: remove_1
       parameters:
       - name: uuid
         in: path
@@ -4933,6 +5043,32 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/superadmin/oidc:
+    get:
+      tags:
+      - OIDC Providers
+      summary: List Sign-in Providers
+      description: "Those of the environment and those managed here, without client\
+        \ secrets"
+      operationId: list_2
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOListView"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/superadmin/oauth/app:
     get:
       tags:
@@ -6504,6 +6640,83 @@ components:
       - code
       - msg
       - timestamp
+    Draft:
+      type: object
+      properties:
+        name:
+          type: string
+        logo:
+          type: string
+        enabled:
+          type: boolean
+        clientId:
+          type: string
+        clientSecret:
+          type: string
+        scopes:
+          type: string
+        authMethod:
+          type: string
+        issuer:
+          type: string
+        authorizationUri:
+          type: string
+        tokenUri:
+          type: string
+        userInfoUri:
+          type: string
+        jwkSetUri:
+          type: string
+        userNameAttribute:
+          type: string
+    SaveBody:
+      type: object
+      properties:
+        create:
+          type: boolean
+        provider:
+          $ref: "#/components/schemas/Draft"
+        password:
+          type: string
+        passkey:
+          $ref: "#/components/schemas/JsonNode"
+    ResultVOView:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
     CreatedApiTokenResult:
       type: object
       properties:
@@ -7189,6 +7402,48 @@ components:
       - role
       - username
     ResultVOUser Profile DTO:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    DiscoverBody:
+      type: object
+      properties:
+        issuer:
+          type: string
+    ResultVODiscovery:
       type: object
       properties:
         code:
@@ -8245,6 +8500,43 @@ components:
       - msg
       - timestamp
     ResultVOListSetting:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVOListView:
       type: object
       properties:
         code:
