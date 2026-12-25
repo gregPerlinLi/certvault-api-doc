@@ -9,7 +9,7 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 3.9.1
+  version: 3.10.0
   summary: CertVault RESTful API Doc
   x-logo:
     altText: CertVault Logo
@@ -30,6 +30,8 @@ tags:
   description: Operation audit log
 - name: API Token
   description: Personal API token management
+- name: System Settings
+  description: Settings that take precedence over environment variables
 - name: User
   description: Common User API
 - name: Superadmin
@@ -3563,6 +3565,61 @@ paths:
                 msg: Failed
                 data: null
                 timestamp: 2025-04-04T09:45:34+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/superadmin/settings:
+    get:
+      tags:
+      - System Settings
+      summary: List System Settings
+      operationId: list_1
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOListSetting"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+    patch:
+      tags:
+      - System Settings
+      summary: Change System Settings
+      description: "New values by key, null to go back to the environment variable.\
+        \ All of them are applied or none. Needs the account password or a passkey."
+      operationId: update
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBody"
+        required: true
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOListChange"
         "401":
           description: Authentication required.
           content:
@@ -7616,6 +7673,54 @@ components:
       required:
       - role
       - username
+    UpdateBody:
+      type: object
+      properties:
+        values:
+          type: object
+          additionalProperties:
+            type: string
+        password:
+          type: string
+        passkey:
+          $ref: "#/components/schemas/JsonNode"
+    ResultVOListChange:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
     PublishBody:
       type: object
       properties:
@@ -8103,6 +8208,43 @@ components:
       - msg
       - timestamp
     ResultVOPageDTOAudit Log DTO:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVOListSetting:
       type: object
       properties:
         code:
