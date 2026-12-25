@@ -9,7 +9,7 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 3.8.10
+  version: 3.9.0
   summary: CertVault RESTful API Doc
   x-logo:
     url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
@@ -20,24 +20,26 @@ servers:
 security:
 - Bearer Auth: []
 tags:
-- name: Cross-signing
-  description: Let devices trusting one root accept certificates of another CA
 - name: Private Key Link
   description: One-time private key download links created through MCP
+- name: Passkey
+  description: Passkeys (WebAuthn) of the current user
 - name: Authentication
   description: Authentication API
 - name: Audit
   description: Operation audit log
-- name: OAuth
-  description: "Authorized applications: AI clients (MCP) and the CertVault CLI"
 - name: API Token
   description: Personal API token management
-- name: OpenID Connect
-  description: OpenID Connect Integration API
 - name: User
   description: Common User API
 - name: Superadmin
   description: Superadmin API
+- name: Cross-signing
+  description: Let devices trusting one root accept certificates of another CA
+- name: OAuth
+  description: "Authorized applications: AI clients (MCP) and the CertVault CLI"
+- name: OpenID Connect
+  description: OpenID Connect Integration API
 - name: MCP
   description: Model Context Protocol endpoint for AI clients
 - name: Admin
@@ -632,6 +634,120 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/passkey:
+    get:
+      tags:
+      - Passkey
+      summary: List Passkeys
+      operationId: list
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOListPasskey DTO"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+    post:
+      tags:
+      - Passkey
+      summary: Add a Passkey
+      description: "The browser's answer to the options, as RegistrationResponseJSON"
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+        required: true
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOPasskey DTO"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/passkey/options:
+    post:
+      tags:
+      - Passkey
+      summary: Start Adding a Passkey
+      description: Options for navigator.credentials.create(). Needs the account password
+        or an existing passkey; accounts with neither need to have signed in within
+        10 minutes.
+      operationId: options
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IdentityProof"
+        required: true
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOMapStringObject"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/passkey/confirm/options:
+    post:
+      tags:
+      - Passkey
+      summary: Start a Confirmation
+      description: "Options for navigator.credentials.get(). Send the answer (AuthenticationResponseJSON)\
+        \ as `passkey` instead of `password` to an operation that needs the account\
+        \ password. It works once, within 5 minutes, in this session."
+      operationId: confirmOptions
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOMapStringObject"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/oauth/request/{ticket}:
     get:
       tags:
@@ -1088,7 +1204,7 @@ paths:
           type: string
         example: 3885be11-4084-4538-9fa0-70ffe4c4cbe0
       requestBody:
-        description: Confirm password
+        description: "Account password, or the answer of a passkey as `passkey`"
         content:
           application/json:
             schema:
@@ -1181,7 +1297,8 @@ paths:
           type: string
         example: 3885be11-4084-4538-9fa0-70ffe4c4cbe0
       requestBody:
-        description: Account password and private key protection
+        description: Account password (or the answer of a passkey as `passkey`) and
+          private key protection
         content:
           application/json:
             schema:
@@ -1783,6 +1900,42 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/NullResult"
+  /api/v1/auth/passkey/options:
+    post:
+      tags:
+      - Authentication
+      summary: Start Passkey Login
+      description: "Options for navigator.credentials.get(), valid for 15 minutes"
+      operationId: passkeyOptions
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOMapStringObject"
+  /api/v1/auth/passkey/login:
+    post:
+      tags:
+      - Authentication
+      summary: Login with a Passkey
+      description: "The browser's answer to the options, as AuthenticationResponseJSON.\
+        \ Returns an access token and sets the refresh token cookie, like a password\
+        \ login."
+      operationId: passkeyLogin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JsonNode"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOAccess Token DTO"
   /api/v1/auth/login:
     post:
       tags:
@@ -1836,7 +1989,7 @@ paths:
       - Cross-signing
       summary: Cross-sign a CA
       description: The issuer signs the name and key of the subject. For the owner
-        of both CAs and superadmins; needs the account password.
+        of both CAs and superadmins; needs the account password or a passkey.
       operationId: sign
       requestBody:
         content:
@@ -1911,7 +2064,7 @@ paths:
       - Cross-signing
       summary: Sign Approved Request
       description: "Signs exactly what was approved, once. For the requester; needs\
-        \ the account password."
+        \ the account password or a passkey."
       operationId: signApproved
       parameters:
       - name: uuid
@@ -1923,7 +2076,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PasswordBody"
+              $ref: "#/components/schemas/SignApprovedBody"
         required: true
       responses:
         "200":
@@ -2268,7 +2421,7 @@ paths:
           type: string
         example: 3885be11-4084-4538-9fa0-70ffe4c4cbe0
       requestBody:
-        description: Confirm password
+        description: "Account password, or the answer of a passkey as `passkey`"
         content:
           application/json:
             schema:
@@ -2942,6 +3095,71 @@ paths:
                 msg: Failed
                 data: null
                 timestamp: 2025-04-04T09:45:34+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/passkey/{uuid}:
+    delete:
+      tags:
+      - Passkey
+      summary: Remove a Passkey
+      operationId: remove
+      parameters:
+      - name: uuid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOPasskey DTO"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+    patch:
+      tags:
+      - Passkey
+      summary: Rename a Passkey
+      operationId: rename
+      parameters:
+      - name: uuid
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NameBody"
+        required: true
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOPasskey DTO"
         "401":
           description: Authentication required.
           content:
@@ -5009,6 +5227,21 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/auth/passkey:
+    get:
+      tags:
+      - Authentication
+      summary: Passkey Availability
+      description: "Whether passkeys can be used here, and the domain they belong\
+        \ to"
+      operationId: passkeyInfo
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOPasskeyInfo"
   /api/v1/auth/oauth/provider:
     get:
       tags:
@@ -6352,6 +6585,94 @@ components:
       - code
       - msg
       - timestamp
+    RegisterBody:
+      type: object
+      properties:
+        name:
+          type: string
+        credential:
+          $ref: "#/components/schemas/JsonNode"
+    ResultVOPasskey DTO:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    IdentityProof:
+      type: object
+      properties:
+        password:
+          type: string
+        passkey:
+          $ref: "#/components/schemas/JsonNode"
+    ResultVOMapStringObject:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
     Decision:
       type: object
       properties:
@@ -6884,6 +7205,43 @@ components:
       - code
       - msg
       - timestamp
+    ResultVOAccess Token DTO:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
     Login DTO:
       type: object
       description: Data transfer object for user authentication
@@ -6915,6 +7273,8 @@ components:
           type: string
         note:
           type: string
+        passkey:
+          $ref: "#/components/schemas/JsonNode"
     ResultVOCertInfo:
       type: object
       properties:
@@ -6989,11 +7349,13 @@ components:
       - code
       - msg
       - timestamp
-    PasswordBody:
+    SignApprovedBody:
       type: object
       properties:
         password:
           type: string
+        passkey:
+          $ref: "#/components/schemas/JsonNode"
     DecisionBody:
       type: object
       properties:
@@ -7220,11 +7582,25 @@ components:
           type: string
           description: New password of the user
           example: newPass456
+        passkey:
+          $ref: "#/components/schemas/JsonNode"
+          description: "Answer of a passkey (AuthenticationResponseJSON), instead\
+            \ of the old password"
+        removePasskeys:
+          type: string
+          description: "Remove all passkeys of the user. Only for superadmins, ignored\
+            \ for the own profile"
+          example: false
       required:
       - displayName
       - email
       - newPassword
       - oldPassword
+    NameBody:
+      type: object
+      properties:
+        name:
+          type: string
     Update Role DTO:
       type: object
       description: Data transfer object for updating a user's role information
@@ -7431,6 +7807,43 @@ components:
       - msg
       - timestamp
     ResultVOInfo:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVOListPasskey DTO:
       type: object
       properties:
         code:
@@ -7690,6 +8103,43 @@ components:
       - msg
       - timestamp
     ResultVOPageDTOAudit Log DTO:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVOPasskeyInfo:
       type: object
       properties:
         code:
