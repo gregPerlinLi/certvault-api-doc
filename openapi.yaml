@@ -9,11 +9,11 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 3.11.2
+  version: 3.12.0
   summary: CertVault RESTful API Doc
   x-logo:
-    url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
     altText: CertVault Logo
+    url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
 servers:
 - url: http://localhost:1888
   description: Generated server url
@@ -42,6 +42,8 @@ tags:
   description: Let devices trusting one root accept certificates of another CA
 - name: OAuth
   description: "Authorized applications: AI clients (MCP) and the CertVault CLI"
+- name: About
+  description: "Name, logo and version of this installation"
 - name: OpenID Connect
   description: OpenID Connect Integration API
 - name: MCP
@@ -4761,6 +4763,20 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/about:
+    get:
+      tags:
+      - About
+      summary: Get Version
+      description: "Version of the server, only for signed-in users"
+      operationId: about
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOAbout"
   /api/v1/superadmin/user/session:
     get:
       tags:
@@ -5541,6 +5557,21 @@ paths:
                 msg: OIDC Disabled
                 data: null
                 timestamp: 2025-03-29T00:59:00+08:00
+  /api/v1/auth/branding:
+    get:
+      tags:
+      - About
+      summary: Get Branding
+      description: "Name and logo of this installation, for the sign-in page. Needs\
+        \ no sign-in."
+      operationId: branding
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOBranding"
   /api/v1/admin/users:
     get:
       tags:
@@ -8509,6 +8540,43 @@ components:
       - code
       - msg
       - timestamp
+    ResultVOAbout:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
     ResultVOListSetting:
       type: object
       properties:
@@ -8621,6 +8689,43 @@ components:
       - msg
       - timestamp
     OidcProviderListResult:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVOBranding:
       type: object
       properties:
         code:
