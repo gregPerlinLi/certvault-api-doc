@@ -9,11 +9,11 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 4.1.5
+  version: 4.2.0
   summary: CertVault RESTful API Doc
   x-logo:
-    url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
     altText: CertVault Logo
+    url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
 servers:
 - url: http://localhost:1888
   description: Generated server url
@@ -43,6 +43,9 @@ tags:
     the web UI
 - name: Cross-signing
   description: Let devices trusting one root accept certificates of another CA
+- name: Messages
+  description: "Notices about requests, expiry reminders, account and CA changes,\
+    \ announcements"
 - name: OAuth
   description: "Authorized applications: AI clients (MCP) and the CertVault CLI"
 - name: About
@@ -962,6 +965,38 @@ paths:
                 msg: The xxx does not exist.
                 data: null
                 timestamp: 2025-04-04T15:56:39+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/message/read:
+    post:
+      tags:
+      - Messages
+      summary: Mark Messages as Read
+      description: "Those in `uuids`, or all without it. Returns how many are still\
+        \ unread."
+      operationId: read
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReadBody"
+        required: true
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOLong"
         "401":
           description: Authentication required.
           content:
@@ -2184,6 +2219,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ResultVODiscovery"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/superadmin/announcement:
+    post:
+      tags:
+      - Messages
+      summary: Send an Announcement
+      description: A message to every user. Returns its UUID.
+      operationId: announce
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnnouncementBody"
+        required: true
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOString"
         "401":
           description: Authentication required.
           content:
@@ -4394,6 +4460,90 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/message:
+    get:
+      tags:
+      - Messages
+      summary: List Messages
+      description: "Messages of the current user, newest first. `kind` and `data`\
+        \ say what it is about; `status` is the present state of the request in question.\
+        \ Kept for 90 days."
+      operationId: list_2
+      parameters:
+      - name: unread
+        in: query
+        description: Only unread ones
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - REQUEST
+          - EXPIRY
+          - ACCOUNT
+          - CA
+          - ANNOUNCEMENT
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOPageDTOView"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/message/unread:
+    get:
+      tags:
+      - Messages
+      summary: Count Unread Messages
+      operationId: unread
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOLong"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/mcp:
     get:
       tags:
@@ -4512,7 +4662,7 @@ paths:
       summary: List CLI Requests
       description: "Requests of the current user: those waiting for an answer, or\
         \ the others of the last 30 days"
-      operationId: list_2
+      operationId: list_3
       parameters:
       - name: open
         in: query
@@ -5473,7 +5623,7 @@ paths:
       summary: List Sign-in Providers
       description: "Those of the environment and those managed here, without client\
         \ secrets"
-      operationId: list_3
+      operationId: list_4
       responses:
         "200":
           description: Request Success
@@ -6680,6 +6830,38 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/user/message/{uuid}:
+    delete:
+      tags:
+      - Messages
+      summary: Delete a Message
+      description: The request it is about is not affected. Returns how many are still
+        unread.
+      operationId: delete
+      parameters:
+      - name: uuid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOLong"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/user/logout:
     delete:
       tags:
@@ -6929,6 +7111,48 @@ paths:
       operationId: revokeAny
       parameters:
       - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOVoid"
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/superadmin/announcement/{uuid}:
+    delete:
+      tags:
+      - Messages
+      summary: Withdraw an Announcement
+      description: Removes it from the messages of every user
+      operationId: withdraw
+      parameters:
+      - name: uuid
         in: path
         required: true
         schema:
@@ -7449,6 +7673,50 @@ components:
       - msg
       - timestamp
     ResultVOVoid:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ReadBody:
+      type: object
+      properties:
+        uuids:
+          type: array
+          items:
+            type: string
+    ResultVOLong:
       type: object
       properties:
         code:
@@ -8025,6 +8293,13 @@ components:
       - code
       - msg
       - timestamp
+    AnnouncementBody:
+      type: object
+      properties:
+        title:
+          type: string
+        body:
+          type: string
     AccessTokenResult:
       type: object
       properties:
@@ -8837,43 +9112,6 @@ components:
       - code
       - msg
       - timestamp
-    ResultVOMcpInfo:
-      type: object
-      properties:
-        code:
-          type: string
-          description: Message code
-          examples:
-          - 200
-          - 204
-          - 302
-          - 400
-          - 401
-          - 403
-          - 404
-          - 405
-          - 417
-          - 422
-          - 444
-          - 500
-          - 501
-        msg:
-          type: string
-          description: Return message
-          example: Success
-        data:
-          type:
-          - string
-          - "null"
-          description: Data
-        timestamp:
-          type: string
-          description: Timestamp
-          example: 2025-03-19T01:38:31+08:00
-      required:
-      - code
-      - msg
-      - timestamp
     ResultVOPageDTOView:
       type: object
       properties:
@@ -8911,7 +9149,7 @@ components:
       - code
       - msg
       - timestamp
-    ResultVOLong:
+    ResultVOMcpInfo:
       type: object
       properties:
         code:
