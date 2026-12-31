@@ -9,11 +9,11 @@ info:
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 4.2.0
+  version: 4.3.1
   summary: CertVault RESTful API Doc
   x-logo:
-    altText: CertVault Logo
     url: https://raw.githubusercontent.com/gregPerlinLi/CertVault/main/docs/img/Banner.svg
+    altText: CertVault Logo
 servers:
 - url: http://localhost:1888
   description: Generated server url
@@ -43,6 +43,8 @@ tags:
     the web UI
 - name: Cross-signing
   description: Let devices trusting one root accept certificates of another CA
+- name: Groups
+  description: Groups of users that can grant a role to all members
 - name: Messages
   description: "Notices about requests, expiry reminders, account and CA changes,\
     \ announcements"
@@ -255,6 +257,97 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ResultVOView"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/superadmin/group/{uuid}:
+    put:
+      tags:
+      - Groups
+      summary: Change a Group
+      description: "Members whose role changes are signed out. Granting the superadmin\
+        \ role, or linking another group to a group that grants it, needs the account\
+        \ password or a passkey."
+      operationId: update
+      parameters:
+      - name: uuid
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveBody"
+        required: true
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOView"
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+    delete:
+      tags:
+      - Groups
+      summary: Delete a Group
+      description: "The members stay, but lose the role they only have through it"
+      operationId: delete
+      parameters:
+      - name: uuid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOVoid"
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
         "401":
           description: Authentication required.
           content:
@@ -2230,6 +2323,241 @@ paths:
                 msg: Authentication required.
                 data: null
                 timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/superadmin/group:
+    get:
+      tags:
+      - Groups
+      summary: List Groups
+      operationId: list_1
+      parameters:
+      - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOPageDTOView"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+    post:
+      tags:
+      - Groups
+      summary: Create a Group
+      description: "`role` (2 admin, 3 superadmin) is granted to every member; leave\
+        \ it out for none. `mappings` are groups of sign-in providers whose members\
+        \ join when they sign in. Granting the superadmin role needs the account password\
+        \ or a passkey."
+      operationId: create_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveBody"
+        required: true
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOView"
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/superadmin/group/{uuid}/member:
+    get:
+      tags:
+      - Groups
+      summary: List Members of a Group
+      description: "`manual`: added here; `providers`: where the membership comes\
+        \ from otherwise"
+      operationId: members
+      parameters:
+      - name: uuid
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOPageDTOMember"
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+    post:
+      tags:
+      - Groups
+      summary: Add Members to a Group
+      description: Users whose role changes are signed out
+      operationId: add
+      parameters:
+      - name: uuid
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MembersBody"
+        required: true
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOVoid"
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
+  /api/v1/superadmin/group/{uuid}/member/remove:
+    post:
+      tags:
+      - Groups
+      summary: Remove Members from a Group
+      description: Only those added here; members that come from a sign-in provider
+        have to leave the group there
+      operationId: remove_1
+      parameters:
+      - name: uuid
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MembersBody"
+        required: true
+      responses:
+        "200":
+          description: Request Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultVOVoid"
+        "404":
+          description: No Static Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 404
+                msg: The xxx does not exist.
+                data: null
+                timestamp: 2025-04-04T15:56:39+08:00
+        "401":
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NullResult"
+              example:
+                code: 401
+                msg: Authentication required.
+                data: null
+                timestamp: 2025-04-04T16:16:02+08:00
   /api/v1/superadmin/announcement:
     post:
       tags:
@@ -3495,7 +3823,7 @@ paths:
       tags:
       - Passkey
       summary: Remove a Passkey
-      operationId: remove_1
+      operationId: remove_2
       parameters:
       - name: uuid
         in: path
@@ -3964,7 +4292,7 @@ paths:
       tags:
       - System Settings
       summary: List System Settings
-      operationId: list_1
+      operationId: list_2
       responses:
         "200":
           description: Request Success
@@ -3989,7 +4317,7 @@ paths:
       summary: Change System Settings
       description: "New values by key, null to go back to the environment variable.\
         \ All of them are applied or none. Needs the account password or a passkey."
-      operationId: update
+      operationId: update_1
       requestBody:
         content:
           application/json:
@@ -4468,7 +4796,7 @@ paths:
       description: "Messages of the current user, newest first. `kind` and `data`\
         \ say what it is about; `status` is the present state of the request in question.\
         \ Kept for 90 days."
-      operationId: list_2
+      operationId: list_3
       parameters:
       - name: unread
         in: query
@@ -4662,7 +4990,7 @@ paths:
       summary: List CLI Requests
       description: "Requests of the current user: those waiting for an answer, or\
         \ the others of the last 30 days"
-      operationId: list_3
+      operationId: list_4
       parameters:
       - name: open
         in: query
@@ -5623,7 +5951,7 @@ paths:
       summary: List Sign-in Providers
       description: "Those of the environment and those managed here, without client\
         \ secrets"
-      operationId: list_4
+      operationId: list_5
       responses:
         "200":
           description: Request Success
@@ -6837,7 +7165,7 @@ paths:
       summary: Delete a Message
       description: The request it is about is not affected. Returns how many are still
         unread.
-      operationId: delete
+      operationId: delete_1
       parameters:
       - name: uuid
         in: path
@@ -7331,6 +7659,12 @@ components:
           type: string
         userNameAttribute:
           type: string
+        groupSync:
+          type: boolean
+        groupClaim:
+          type: string
+        groupAutoCreate:
+          type: boolean
     SaveBody:
       type: object
       properties:
@@ -8293,6 +8627,13 @@ components:
       - code
       - msg
       - timestamp
+    MembersBody:
+      type: object
+      properties:
+        usernames:
+          type: array
+          items:
+            type: string
     AnnouncementBody:
       type: object
       properties:
@@ -9409,6 +9750,43 @@ components:
       - msg
       - timestamp
     ResultVOListView:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Message code
+          examples:
+          - 200
+          - 204
+          - 302
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 417
+          - 422
+          - 444
+          - 500
+          - 501
+        msg:
+          type: string
+          description: Return message
+          example: Success
+        data:
+          type:
+          - string
+          - "null"
+          description: Data
+        timestamp:
+          type: string
+          description: Timestamp
+          example: 2025-03-19T01:38:31+08:00
+      required:
+      - code
+      - msg
+      - timestamp
+    ResultVOPageDTOMember:
       type: object
       properties:
         code:
